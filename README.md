@@ -8,20 +8,21 @@
 
 ## Текущий этап
 
-Этап 3. Интерпретатор выполняет load, read и write.
-Команда sqrt декодируется, но её выполнение появится на этапе 4.
+Этап 4. Выполняются все четыре инструкции, включая sqrt.
 
 ```sh
 ./run.sh demo
 ./run.sh test
 ./run.sh check
-python3 -m src.uvm assemble examples/copy.csv out/copy.bin --test
-python3 -m src.uvm run out/copy.bin out/copy.csv --range 100:204
+python3 -m src.uvm assemble examples/sqrt.csv out/sqrt.bin --test
+python3 -m src.uvm run out/sqrt.bin out/sqrt.csv --range 300:300
 ```
 
-Программа инициализирует ячейки 100–104 числами 4, 9, 16, 25, 36
-и копирует их в 200–204. Дамп показывает и исходник, и результат.
-Ячейки 105–199 остаются нулевыми.
+В examples/sqrt.csv константа 81 загружается в R[1].
+Команда sqrt записывает 9.0 в ячейку 300.
+Дамп должен содержать строку 300,9.0.
+Machine.sqrt читает операнд из регистра C и записывает результат
+в память B. Отрицательный операнд завершается диагностикой.
 
 | Функции | Назначение |
 | --- | --- |
@@ -31,7 +32,7 @@ python3 -m src.uvm run out/copy.bin out/copy.csv --range 100:204
 | cli.assemble, cli.run | Сборка файла и выполнение программы |
 | machine.memory_address | Проверка границ и типа адреса |
 | Machine.__init__ | Создание регистров и памяти |
-| Machine.load, read, write | Выполнение базовых команд |
+| Machine.load, read, write, sqrt | Выполнение четырёх операций |
 | Machine.execute | Цикл декодирования и исполнения |
 | dump.parse_range, write_dump | Диапазон и CSV-дамп |
 

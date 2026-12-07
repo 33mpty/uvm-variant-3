@@ -1,5 +1,7 @@
 """Раздельная память команд, регистров и данных учебной машины."""
 
+import math
+
 from .codec import decode_program
 from .spec import MEMORY_SIZE, REGISTER_COUNT, ZERO, MachineError
 
@@ -35,16 +37,25 @@ class Machine:
         address = memory_address(self.registers[base] + offset)
         self.memory[address] = self.registers[source]
 
+    def sqrt(self, address, source):
+        """Записать квадратный корень R[C] в ячейку памяти B."""
+        address = memory_address(address)
+        value = self.registers[source]
+        if value < ZERO:
+            raise MachineError("sqrt требует неотрицательное значение.")
+        self.memory[address] = math.sqrt(value)
+
     def execute(self, binary):
-        """Декодировать команды по порядку и выполнить базовые операции."""
+        """Декодировать команды по порядку и выполнить операции УВМ."""
         operations = {
             "load": self.load, "read": self.read, "write": self.write,
+            "sqrt": self.sqrt,
         }
         count = 0
         for instruction in decode_program(binary):
             operation = operations.get(instruction.name)
             if operation is None:
-                raise MachineError("sqrt доступен начиная с этапа 4.")
+                raise MachineError("Операция не реализована.")
             operation(*instruction.operands)
             count += 1
         return count
