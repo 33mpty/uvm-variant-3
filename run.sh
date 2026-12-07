@@ -7,8 +7,13 @@ case "${1:-}" in
     check) exec "$python_bin" -m scripts.check_style ;;
     demo)
         mkdir -p out
-        "$python_bin" -m src.uvm assemble examples/sqrt.csv out/sqrt.bin
-        "$python_bin" -m src.uvm run out/sqrt.bin out/sqrt.csv --range 300:300
-        exec "$python_bin" -c 'from pathlib import Path; print(Path("out/sqrt.csv").read_text())' ;;
+        for name in squares mixed zeros; do
+            "$python_bin" -m src.uvm assemble \
+                "examples/vector-$name.csv" "out/$name.bin"
+            "$python_bin" -m src.uvm run \
+                "out/$name.bin" "out/$name.csv" --range 100:104
+            cat "out/$name.csv"
+        done
+        exit 0 ;;
 esac
 exec "$python_bin" -X utf8 -m src.uvm "$@"

@@ -8,21 +8,37 @@
 
 ## Текущий этап
 
-Этап 4. Выполняются все четыре инструкции, включая sqrt.
+Этап 5. Три программы выполняют sqrt поэлементно над вектором длины 5.
+Исходные значения записываются в ячейки 100–104, результат записывается
+в те же ячейки. Каждая программа сначала инициализирует вектор,
+затем читает элемент через read и применяет sqrt.
 
 ```sh
 ./run.sh demo
 ./run.sh test
 ./run.sh check
-python3 -m src.uvm assemble examples/sqrt.csv out/sqrt.bin --test
+python3 -m src.uvm assemble examples/vector-squares.csv out/squares.bin --test
+python3 -m src.uvm run out/squares.bin out/squares.csv --range 100:104
+```
+
+| Программа | Вход | Результат |
+| --- | --- | --- |
+| vector-squares.csv | 1, 4, 9, 16, 25 | 1, 2, 3, 4, 5 |
+| vector-mixed.csv | 0, 2, 3, 10, 100 | 0, sqrt(2), sqrt(3), sqrt(10), 10 |
+| vector-zeros.csv | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 |
+
+Для проверки копирования и отдельных команд:
+
+```sh
+python3 -m src.uvm assemble examples/spec.csv out/spec.bin --test
+python3 -m src.uvm assemble examples/copy.csv out/copy.bin
+python3 -m src.uvm run out/copy.bin out/copy.csv --range 100:204
+python3 -m src.uvm assemble examples/sqrt.csv out/sqrt.bin
 python3 -m src.uvm run out/sqrt.bin out/sqrt.csv --range 300:300
 ```
 
-В examples/sqrt.csv константа 81 загружается в R[1].
-Команда sqrt записывает 9.0 в ячейку 300.
-Дамп должен содержать строку 300,9.0.
-Machine.sqrt читает операнд из регистра C и записывает результат
-в память B. Отрицательный операнд завершается диагностикой.
+spec.csv нужен для проверки байтов. Его команды изолированы в PDF
+и не образуют программу с осмысленно инициализированными операндами.
 
 | Функции | Назначение |
 | --- | --- |
@@ -35,6 +51,9 @@ Machine.sqrt читает операнд из регистра C и записы
 | Machine.load, read, write, sqrt | Выполнение четырёх операций |
 | Machine.execute | Цикл декодирования и исполнения |
 | dump.parse_range, write_dump | Диапазон и CSV-дамп |
+
+Код операций тот же, что на этапе 4. Этап 5 добавляет программы и
+интеграционные проверки их бинарной сборки и CSV-дампов.
 
 ## Установка и запуск
 
@@ -167,3 +186,16 @@ sqrt   0x72, 0x54, 0x30, 0x07
 
 Docstring каждой функции объясняет её действие.
 Функции, добавленные на следующих этапах, описываются в разделе текущего этапа.
+
+## Проверка оформления
+
+scripts/check_style.py использует стандартные ast и tokenize.
+complexity считает ветвления. check_function проверяет функцию.
+check_node ищет числовые литералы в сравнениях и неверные псевдонимы.
+inspect_python проверяет строки, комментарии и AST файла.
+tracked_files получает файлы Git. main объединяет результаты.
+
+Пределы проверки — 80 символов в Python-строке, 40 строк в функции,
+7 аргументов, сложность 10. Во всех функциях есть docstring.
+Бинарные программы и дампы создаются в out, исключённом из Git.
+Архив передачи проекта находится снаружи репозитория.
