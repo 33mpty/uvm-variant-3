@@ -8,18 +8,32 @@
 
 ## Текущий этап
 
-Этап 2. Ассемблер записывает машинные байты и выводит число команд.
-Флаг --test показывает байты в формате 0xNN.
+Этап 3. Интерпретатор выполняет load, read и write.
+Команда sqrt декодируется, но её выполнение появится на этапе 4.
 
 ```sh
 ./run.sh demo
 ./run.sh test
 ./run.sh check
-python3 -m src.uvm examples/spec.csv out/spec.bin --test
+python3 -m src.uvm assemble examples/copy.csv out/copy.bin --test
+python3 -m src.uvm run out/copy.bin out/copy.csv --range 100:204
 ```
 
-В codec.py encode_instruction сдвигает поля на позиции из spec.py.
-encode_program соединяет команды без заголовка и промежутков.
+Программа инициализирует ячейки 100–104 числами 4, 9, 16, 25, 36
+и копирует их в 200–204. Дамп показывает и исходник, и результат.
+Ячейки 105–199 остаются нулевыми.
+
+| Функции | Назначение |
+| --- | --- |
+| codec.encode_instruction, encode_program | Упаковка команд |
+| codec.decode_program | Последовательное декодирование байтов |
+| cli.parse_arguments | Аргументы подкоманд assemble и run |
+| cli.assemble, cli.run | Сборка файла и выполнение программы |
+| machine.memory_address | Проверка границ и типа адреса |
+| Machine.__init__ | Создание регистров и памяти |
+| Machine.load, read, write | Выполнение базовых команд |
+| Machine.execute | Цикл декодирования и исполнения |
+| dump.parse_range, write_dump | Диапазон и CSV-дамп |
 
 ## Установка и запуск
 
